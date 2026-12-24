@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赛博小岛：从买东西到开玩（免装 Arduino 版）</title><style>
+body{max-width:960px;margin:36px auto;padding:0 22px;color:#202020;background:#fff;font:16px/1.8 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+h1{font-size:31px;line-height:1.35;margin-bottom:8px}
+h2{margin-top:36px;border-top:1px solid #ddd;padding-top:18px;font-size:22px}
+h3{font-size:17px;margin-top:24px}
+p{margin:12px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}
+th,td{border:1px solid #bbb;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef2ee}
+tr:nth-child(even) td{background:#fafafa}
+code,pre{background:#f1f1f1}code{padding:2px 5px;border-radius:3px}
+pre{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px}
+.note{background:#f3f7f3;border-left:4px solid #3f8a5a;padding:12px 18px;margin:16px 0}
+.warn{background:#fff8ec;border-left:4px solid #d98b2b;padding:12px 18px;margin:16px 0}
+li{margin:7px 0}
+.stepno{display:inline-block;background:#3f8a5a;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-size:14px;margin-right:6px}
+a{color:#154886}
+figure{margin:18px 0 6px;text-align:center}
+figure img{max-width:100%;border-radius:12px;border:1px solid #d7dde5;box-shadow:0 6px 24px rgba(15,35,60,.14)}
+figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
+.shots{display:flex;gap:16px;align-items:flex-start;margin:16px 0}
+.shots figure{flex:1;margin:0}
+@media(max-width:720px){.shots{flex-direction:column}}
+@media print{body{margin:0;max-width:none}h2{break-after:avoid}table,.note,.warn{break-inside:avoid}a{color:inherit}}
+</style><main>
+
+<h1>赛博小岛 CyberIsland：从买东西到开玩</h1>
+<p><b>免装 Arduino、免装库、免编译。</b>把压缩包解压到电脑，双击 <code>一键烧录.bat</code>，约 1.5 分钟把固件写进板子，接上分光棱镜，手机连热点就能喂狐狸和猫头鹰。全程只需要一台 Windows 电脑和一根能传数据的 Type-C 线。</p>
+<p class="note">本版固件采用<b>整帧内存缓冲 + 30MHz 一次整屏推送 + 固定 25 FPS</b>，画面稳定顺滑，不会逐帧闪烁。四周是波光粼粼的海，中央一座小岛，岛右侧长着一棵<b>椰子树，树冠横枝垂下两根绳子，末端横木就是猫头鹰的落脚处</b>（随风轻摆）：<b>可以分别丢草莓、鸡腿或肉排喂狐狸和猫头鹰</b>；狐狸吃完会<b>站起来跳一段海草舞</b>（左右摇摆、前爪交替、甩尾、飘音符），猫头鹰吃完会<b>先连眨两下眼，再绕岛飞一圈</b>。还能<b>分别请它们喝热咖啡</b>（冒热气、惬意慢眨眼），或叫它们<b>进入钓鱼状态 30 秒</b>（狐狸坐到岸边、猫头鹰挂在绳上，持竿垂线、浮标浮动）。天气可手动直选（晴 / 多云 / 小雨 / 雷雨 / 海雾 / 大风），<b>白天、黄昏、黑夜随手机现实时间同步</b>：白天有太阳与海面倒影，夜晚有月亮、星星与萤火虫。</p>
+
+<h2>游戏界面</h2>
+<figure>
+  <img src="images/ui-overview.png" alt="赛博小岛游戏界面：左侧为棱镜屏幕里的像素小岛，右侧为手机网页控制台">
+  <figcaption>左：棱镜里的屏幕画面（240×240，画面示意）。右：手机网页控制台（实际界面截图）。</figcaption>
+</figure>
+<div class="shots">
+  <figure><img src="images/screen-scene.png" alt="棱镜屏幕画面"><figcaption><b>棱镜屏幕画面</b>：海面、沙滩小岛、椰子树与挂绳（猫头鹰站在横木上）、狐狸，以及时间/天气与饱食度 HUD。</figcaption></figure>
+  <figure><img src="images/web-ui.png" alt="手机网页控制台"><figcaption><b>手机网页控制台</b>：点 SVG 里的动物或下方按钮分别投喂、请喝咖啡、进入 30 秒钓鱼状态、一键切换天气。</figcaption></figure>
+</div>
+
+<h2>0. 这个包里有什么</h2>
+<table><tr><th>文件</th><th>用途</th></tr>
+<tr><td><code>赛博小岛-从买到玩.html</code></td><td>本指引，双击阅读，可打印成 PDF</td></tr>
+<tr><td><code>images/</code></td><td>指引中引用的游戏界面截图与画面示意（界面总览、手机控制台、屏幕画面）</td></tr>
+<tr><td><code>一键烧录.bat</code></td><td>Windows 双击运行，自动调用烧录工具写入固件</td></tr>
+<tr><td><code>esptool.exe</code></td><td>官方烧录程序单文件，免安装、免 Python，脚本会自动调用</td></tr>
+<tr><td><code>cyberisland-merged-16MB.bin</code></td><td>已编译好的完整固件镜像（含启动程序、分区表、小岛程序），烧录地址 <code>0x0</code></td></tr>
+<tr><td><code>源码/</code></td><td>可选。以后想自己改热点名、时区或画面时才需要，含全部源码</td></tr>
+</table>
+<p class="warn"><b>解压要求：</b>请把整个压缩包解压到一个文件夹里，保持 <code>一键烧录.bat</code>、<code>esptool.exe</code>、<code>cyberisland-merged-16MB.bin</code> 三个文件在同一层，不要只把 bat 单独拖出来运行。</p>
+
+<h2>1. 买东西（照单买，别买错）</h2>
+<table><tr><th>材料</th><th>数量</th><th>必须满足的规格</th><th>买错会怎样</th></tr>
+<tr><td>ESP32-S3 N16R8 开发板</td><td>1</td><td><b>16MB Flash + 8MB PSRAM</b>，模组金属罩丝印 <code>ESP32-S3-N16R8</code>；<b>排针已焊好</b>，有 BOOT/RST 键与双 Type-C 口（摄像头板即可）</td><td>ESP8266 内存不够跑不动；未焊排针需要自己焊接；N8R2 / N4 等容量不够</td></tr>
+<tr><td>1.54 英寸 ST7789 SPI 屏</td><td>1</td><td>240×240，<b>8 针已焊排针</b>，丝印 <code>GND VCC SCL SDA RES DC CS BLK</code>，支持 3.3V</td><td>「排针自行焊接」需电烙铁；10P 排线屏不能直接插杜邦线；2.8 寸/ILI9341 屏引脚与分辨率不匹配</td></tr>
+<tr><td>母对母杜邦线</td><td>8 根</td><td>母头对母头，10cm 左右，两端孔位完好（40 条装需逐根拆开）</td><td>公对母或单排连体无法直插两块板子的公排针</td></tr>
+<tr><td>Type-C 数据线</td><td>1</td><td><b>必须是「传数据版」，不是「普通充电版」</b>：插手机会弹「传输文件 / 允许访问设备」，线身或包装标注 <code>USB 2.0</code> / <code>Data</code> / <code>480Mbps</code>；插板子标 <code>COM</code> 的接口</td><td><b>普通充电版内部只有供电线芯，板子灯会亮，但电脑完全认不到 COM 口，永远烧不进固件</b></td></tr>
+<tr><td>30×30 mm 分光棱镜</td><td>1</td><td>半透半反 5:5，配 1.54 寸屏，45° 斜置在屏幕上方</td><td>没有棱镜只是块普通小屏，没有悬浮伪全息效果</td></tr>
+<tr><td>底座 / 支架（可选）</td><td>1</td><td>能固定棱镜 45° 角与屏幕即可，也可用纸盒/亚克力自行搭</td><td>手持棱镜角度会变，虚像不稳</td></tr>
+</table>
+<p class="warn"><b>重点强调：Type-C 线分「传数据版」和「普通充电版」，外观几乎一模一样。</b><br>普通充电版只接电源两根线，<b>能给板子供电（灯亮），但不能与电脑通信，设备管理器里永远不会出现 COM 口，导致无法烧录</b>。辨别方法：① 插手机时是否弹出「传输文件 / MTP」或「允许访问设备」；② 包装或线身是否写明 <code>USB 2.0</code> / <code>Data</code> / <code>480Mbps</code>，只标 <code>60W</code> / <code>快充</code> 而不提数据的往往是充电线；③ 最终以第 3.1 节「插拔前后对比找端口」为准——<b>只要插拔前后端口列表毫无变化，第一优先换线，不要急着重装驱动</b>。建议直接买明确标注「支持数据传输」的 Type-C 线。</p>
+
+<p><b>到货先验三处：</b>① 板子金属罩丝印是否为 <code>N16R8</code>；② 屏幕 8 根公针是否已焊、不歪斜；③ 杜邦线母头是否插得紧。屏幕与板子都是公排针，靠母对母线直插，<b>全程不需要电烙铁</b>。</p>
+
+<h2>2. 断电接线（8 根线，按丝印插）</h2>
+<p><b>接线前先拔掉 USB 线。</b>按屏幕排针旁的丝印找孔，不要按杜邦线颜色猜；一个板子孔只插一根线。</p>
+<table><tr><th>屏幕针脚</th><th>接到 ESP32-S3</th><th>说明</th></tr>
+<tr><td>GND</td><td>GND</td><td>接地，必须接实</td></tr>
+<tr><td>VCC</td><td>3V3</td><td><b>绝对不能接 5V</b></td></tr>
+<tr><td>BLK（背光）</td><td>3V3</td><td>可与 VCC 共用同一个 3V3 孔旁的另一个 3V3 孔，常亮</td></tr>
+<tr><td>SCL / SCK</td><td>GPIO12</td><td>时钟</td></tr>
+<tr><td>SDA / MOSI</td><td>GPIO11</td><td>数据；屏幕上的 SDA/SCL 是 SPI 标识，不是 I²C</td></tr>
+<tr><td>RES / RST</td><td>GPIO8</td><td>复位</td></tr>
+<tr><td>DC</td><td>GPIO9</td><td>数据/命令选择</td></tr>
+<tr><td>CS</td><td>GPIO10</td><td>片选</td></tr>
+</table>
+<p class="note">插不紧时，捏住杜邦线<b>金属母头外的黑色胶壳</b>垂直按到底，不要只捏塑料线皮硬推；若仍松脱，换质量更好的镀金母对母线，或用尖嘴钳轻夹胶壳两侧。上电前再复核一遍 VCC 是否在 3V3。</p>
+
+<h2>3. 安装固件（一键烧录，约 1.5 分钟）</h2>
+<h3>3.1 找端口：先确认电脑认到板子</h3>
+<p class="warn"><b>这一步是烧录的前提，不能跳过。</b>必须拿到真实的 <code>COMx</code> 端口号才能烧录；<b>若插拔前后设备列表毫无变化，九成是用了「普通充电版」Type-C 线，先换「传数据版」线</b>。</p>
+
+<p><b>方法一：设备管理器（最直观）</b></p>
+<table><tr><th>步骤</th><th>操作</th><th>完成标志</th></tr>
+<tr><td>1</td><td>用<b>传数据版</b> Type-C 线连接电脑 USB 口与板子标 <code>COM</code> 的接口（两个口都有就插 COM 那个）</td><td>板子电源灯亮</td></tr>
+<tr><td>2</td><td>右键「此电脑 → 管理 → 设备管理器」，展开「端口 (COM 和 LPT)」</td><td>出现 <code>USB 串行设备 (COMx)</code> 或 <code>USB-SERIAL CH340 (COMx)</code>；记下数字，如 COM3</td></tr>
+</table>
+
+<p><b>方法二：命令行插拔前后对比（最准确，可确认驱动与端口）</b></p>
+<table><tr><th>步骤</th><th>操作</th><th>完成标志</th></tr>
+<tr><td>1</td><td>板子<b>先不插 USB</b>，按 <code>Win + R</code> 输入 <code>cmd</code> 回车，在黑色命令行窗口执行：<br><code>pnputil /enum-devices /connected &gt; "%USERPROFILE%\Desktop\before.txt"</code></td><td>桌面生成 <code>before.txt</code></td></tr>
+<tr><td>2</td><td>插上板子标 <code>COM</code> 的 Type-C 口与电脑 USB，再执行：<br><code>pnputil /enum-devices /connected &gt; "%USERPROFILE%\Desktop\after.txt"</code></td><td>桌面生成 <code>after.txt</code></td></tr>
+<tr><td>3</td><td>执行 <code>fc "%USERPROFILE%\Desktop\before.txt" "%USERPROFILE%\Desktop\after.txt"</code> 对比两份记录</td><td>新增内容中出现 <code>USB 串行设备 (COMx)</code>、<code>类: Ports</code>、<code>状态: 已启动</code>，设备 ID 含 <code>USB\VID_1A86&amp;PID_55D3</code>。<b>这个 COMx 就是 3.2 节要填的端口号</b></td></tr>
+</table>
+<pre>新增内容示例（以实机为例，COM3 即端口）：
+实例 ID:    USB\VID_1A86&amp;PID_55D3...（后接序列号）
+设备描述:   USB 串行设备 (COM3)
+类:         Ports
+状态:       已启动</pre>
+<p class="note"><b>对比结果解读：</b>① <b>完全没有新增设备</b> → 优先换「传数据版」Type-C 线，再换电脑机箱后置 USB 口；② 新增了设备但不是 <code>Ports / USB 串行设备</code>（例如显示原生 USB 设备）→ 说明插在了标 <code>USB</code> 的接口，改插标 <code>COM</code> 的接口；③ 找到 COMx 后，烧录时关闭其他串口监视器或烧录工具，避免端口被占用。</p>
+
+<h3>3.2 Windows 一键烧录</h3>
+<table><tr><th>步骤</th><th>操作</th><th>完成标志 / 出错处理</th></tr>
+<tr><td>1</td><td>解压本包，打开解压后的文件夹，确认 <code>一键烧录.bat</code>、<code>esptool.exe</code>、<code>cyberisland-merged-16MB.bin</code> 在同一层</td><td>三个文件都在</td></tr>
+<tr><td>2</td><td>双击 <code>一键烧录.bat</code>，按提示输入 COM 口号（例如 <code>COM3</code>），直接回车则默认 COM3</td><td>窗口开始显示进度百分比</td></tr>
+<tr><td>3</td><td>等待约 1.5 分钟。若长时间停在 <code>Connecting.....</code>，<b>按住板子 BOOT 键不放</b>，看到开始传输后松手</td><td>出现 <code>Hash of data verified</code> 与「烧录完成！」</td></tr>
+<tr><td>4</td><td>观察屏幕：应有一座被海包围的小岛、岛上的狐狸与猫头鹰，画面稳定不闪烁</td><td>全新空板、烧过其他固件的板子都适用，无需先擦除或装引导程序</td></tr>
+</table>
+<p><b>没有 Windows 电脑怎么办？</b>可用 Chrome / Edge 打开官方网页烧录器 <code>https://esptool.github.io/esptool-js/</code>，连接板子后选择本包的 <code>cyberisland-merged-16MB.bin</code>，烧录地址填 <code>0x0</code>、波特率 <code>115200</code>，点 Program。若网页打不开，借一台 Windows 电脑双击 bat 最省事。</p>
+
+<h2>4. 开始玩（手机网页互动）</h2>
+<table><tr><th>步骤</th><th>操作</th><th>说明</th></tr>
+<tr><td>1</td><td>手机 WiFi 连接热点 <b>CyberIsland</b>（开放网络，无密码）</td><td>这是板子自建的本地热点，提示「无互联网 / 仅局域网」属正常，请选择<b>保持连接</b></td></tr>
+<tr><td>2</td><td>手机浏览器打开 <b>http://192.168.4.1/</b></td><td>首次打开会自动把手机现实时间同步给板子，并每 30 秒校准一次，白天黑夜跟着现实走（按中国标准时间 UTC+8）</td></tr>
+<tr><td>3</td><td><b>投喂按钮</b>：<code>狐狸·草莓</code> <code>狐狸·鸡腿</code> <code>狐狸·肉排</code> <code>猫头鹰·草莓</code> <code>猫头鹰·鸡腿</code> <code>猫头鹰·肉排</code>；也可直接点 SVG 画面里的狐狸、猫头鹰（丢肉排）</td><td><b>分别指定食物与对象</b>：草莓（红果绿叶带白籽）、鸡腿（肉球带骨柄）、肉排从空中落下，落到对应动物身边</td></tr>
+<tr><td>4</td><td>狐狸吃到食物</td><td><b>站起来跳海草舞</b>约 3.6 秒：后腿直立、左右摇摆、前爪交替上下、大尾巴甩动，头顶飘音符</td></tr>
+<tr><td>5</td><td>猫头鹰吃到食物</td><td><b>先连眨两下眼</b>约 0.6 秒，再<b>绕岛飞一圈</b>约 3.4 秒（扇动翅膀、地面留影），最后落回椰子树挂绳的横木上</td></tr>
+<tr><td>6</td><td><b>请喝咖啡</b>：<code>请狐狸喝咖啡</code> / <code>请猫头鹰喝咖啡</code></td><td>白瓷杯装着热咖啡从天而降，落地后冒袅袅热气约 4.6 秒；期间动物站定惬意喝咖啡（猫头鹰慢眨眼），幸福度 +14</td></tr>
+<tr><td>7</td><td><b>钓鱼状态（30 秒）</b>：<code>狐狸钓鱼</code> / <code>猫头鹰钓鱼</code> / <code>一起钓鱼</code></td><td>狐狸走到左岸边坐下持竿，猫头鹰在挂绳横木上持竿，鱼线垂进海里、红白浮标上下浮动并偶尔溅水花；屏幕右上角显示 <code>FISH 剩余秒数</code>，网页状态栏同步倒计时，30 秒后自动结束</td></tr>
+<tr><td>8</td><td><b>天气直选按钮</b>：晴 / 多云 / 小雨 / 雷雨 / 海雾 / 大风，点哪个立即切到哪个，当前项高亮</td><td>纯手动控制，不会自动乱切；雷雨带闪电与海面反光，大风浪更高云更快，海雾横移（大风时挂绳摆幅也更大）</td></tr>
+<tr><td>9</td><td>开发板 <code>BOOT</code> 键：<b>短按</b>（不到 1.2 秒）/ <b>长按</b>（按住约 1.2 秒以上）</td><td>短按 = 两个都喂肉排；长按 = 按序切换天气。<b>不用手机也能操纵喂食和天气</b></td></tr>
+</table>
+<p>狐狸和猫头鹰不会死，长时间不喂只是饱食度下降，喂食即恢复。底部 HUD 显示两位居民的饱食度，顶部显示当前时间、昼夜、天气，钓鱼时右上角显示 <code>FISH</code> 剩余秒数。钓鱼期间仍可投喂（食物会被吃掉、不打断钓鱼），30 秒后自动恢复溜达。断电重开后会自动补算离线期间的饱食度；天气选择保存在闪存里，重开仍是上次选的天气。这套硬件未配扬声器，所有表演均为画面呈现。</p>
+
+<h2>5. 昼夜与天气</h2>
+<p><b>白天黑夜随现实时间：</b>6:00–8:00 日出渐亮，8:00–17:00 白天（太阳沿海面移动、海面有日光倒影），17:00–19:30 黄昏暖橙渐变，19:30–次日 6:00 夜晚（月亮、星星闪烁、岛上萤火虫、海面月光倒影）。若板子刚上电还没连手机网页，会先按白天显示；一旦打开手机网页便立即同步为真实时间。</p>
+<table><tr><th>天气</th><th>画面表现</th></tr>
+<tr><td>晴</td><td>太阳/月亮、平缓波纹与倒影，夜晚星空清晰</td></tr>
+<tr><td>多云</td><td>云层缓慢飘过，光线柔和</td></tr>
+<tr><td>小雨</td><td>天空转灰，斜雨丝落下，海面波纹加快</td></tr>
+<tr><td>雷雨</td><td>乌云压顶、周期性闪电与海面反光、密集雨丝与高浪</td></tr>
+<tr><td>海雾</td><td>半透明白雾带横移，遮挡部分海天</td></tr>
+<tr><td>大风</td><td>云与风线快速掠过，浪高加大</td></tr>
+</table>
+
+<h2>6. 故障速查</h2>
+<table><tr><th>现象</th><th>原因与处理</th></tr>
+<tr><td>双击 bat 闪退 / 提示找不到端口</td><td>确认 COM 口号正确、已插标 <code>COM</code> 的接口、<b>Type-C 线是「传数据版」而非「普通充电版」</b>；关闭其他占用串口的软件</td></tr>
+<tr><td><b>插拔前后设备列表毫无变化</b></td><td><b>优先换「传数据版」Type-C 线</b>（灯亮只说明供电正常，不代表能传数据）；再换机箱后置 USB 口与板子另一个 Type-C 口；按 3.1 节方法二用 <code>pnputil</code> 复核</td></tr>
+<tr><td>卡在 <code>Connecting.....</code> 不动</td><td>按住板子 <code>BOOT</code> 键不放再运行脚本，看到进度开始走动后松手；换后置 USB 口</td></tr>
+<tr><td>屏幕全黑</td><td>核对 8 根线，尤其 VCC/BLK 在 3V3、GND 接实；确认脚本最后出现 <code>Hash of data verified</code></td></tr>
+<tr><td>花屏或画面倒置</td><td>检查 SCL=12 / SDA=11 / RST=8 / DC=9 / CS=10；若装棱镜后上下颠倒，把棱镜转 90° 或调整支架朝向</td></tr>
+<tr><td>画面轻微抖动（杜邦线松动）</td><td>母头偏松，重新插紧或更换镀金母对母线；这不是固件帧率问题</td></tr>
+<tr><td>手机搜不到 <code>CyberIsland</code></td><td>板子断电 5 秒后重插；关闭手机 WiFi 再打开重扫；确认烧录成功且屏幕有画面</td></tr>
+<tr><td>连上热点打不开网页</td><td>等 3–5 秒刷新 <code>http://192.168.4.1/</code>；关闭 VPN / 私人 DNS；选择「保持连接」不要断开无互联网热点</td></tr>
+</table>
+
+<p class="note"><b>装好棱镜：</b>把 30×30 mm 分光棱镜以 45° 斜放在屏幕上方，屏幕朝下或朝上按实际支架调整，让屏幕画面经棱镜反射到眼睛里，即可看到一座被海水环绕、浮在半空的小岛。棱镜角度微调会明显改变虚像位置与清晰度；四周贴黑胶布遮住屏幕发光边缘可增强悬浮感。</p>
+
+<p style="margin-top:32px;color:#777;font-size:13px">附：本包 <code>源码/</code> 内含完整程序，仅供日后自行修改（如改热点名、时区、动画时长）；正常制作与游玩完全不需要打开它们。</p>
+</main></html>
