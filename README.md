@@ -1,10 +1,10 @@
-# 赛博小岛 CyberIsland
+# 七月的岛赛博版 CyberIsland
 
 把一座被海水环绕的小岛放在桌面，透过 45° 分光棱镜看起来像浮在半空；岛上有椰子树、挂绳上的猫头鹰和一只狐狸。手机浏览器即可分别投喂草莓 / 鸡腿 / 肉排、请它们喝咖啡、叫它们钓鱼 30 秒、切换天气，白天黑夜随现实时间变化。ESP32-S3 + ST7789 彩屏 + 30 mm 分光棱镜，全程免焊接、杜邦线直插。
 
 **[打开浏览器烧录](https://calvertpom.github.io/cyber-island/) · [下载稳定固件](https://github.com/CalvertPom/cyber-island/releases/latest) · [详细烧录说明](FLASHING.md) · [从买到玩（图文指引）](docs/从买到玩.html)**
 
-![七月的岛游戏界面：棱镜屏幕画面与手机网页控制台](docs/images/ui-overview.png)
+![七月的岛赛博版游戏界面：棱镜屏幕画面与手机网页控制台](docs/images/ui-overview.png)
 
 当前稳定版 **V1**，已在 ESP32-S3 N16R8 + 1.54 英寸 ST7789 240×240 上实机验证，帧缓冲整屏推送、固定 25 FPS，画面稳定不闪烁。
 
