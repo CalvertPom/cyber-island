@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title 赛博小岛 CyberIsland 一键烧录
+title 七月的岛赛博版 CyberIsland 一键烧录
 
 echo ============================================
-echo   赛博小岛 CyberIsland · 一键烧录
+echo   七月的岛赛博版 CyberIsland · 一键烧录
 echo ============================================
 echo.
 echo 烧录前请确认：
@@ -22,7 +22,7 @@ echo.
 esptool.exe --chip esp32s3 --port %PORT% --baud 115200 write_flash -z 0x0 cyberisland-merged-16MB.bin
 if errorlevel 1 (
   echo.
-  echo [失败] 请检查 COM 口号、数据线、BOOT 键，并打开《赛博小岛-从买到玩.html》故障速查表。
+  echo [失败] 请检查 COM 口号、数据线、BOOT 键，并打开《七月的岛赛博版-从买到玩.html》故障速查表。
   pause
   exit /b 1
 )

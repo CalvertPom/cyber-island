@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赛博小岛：从买东西到开玩（免装 Arduino 版）</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>七月的岛赛博版：从买东西到开玩（免装 Arduino 版）</title><style>
 body{max-width:960px;margin:36px auto;padding:0 22px;color:#202020;background:#fff;font:16px/1.8 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
 h1{font-size:31px;line-height:1.35;margin-bottom:8px}
 h2{margin-top:36px;border-top:1px solid #ddd;padding-top:18px;font-size:22px}
@@ -24,13 +24,13 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 @media print{body{margin:0;max-width:none}h2{break-after:avoid}table,.note,.warn{break-inside:avoid}a{color:inherit}}
 </style><main>
 
-<h1>赛博小岛 CyberIsland：从买东西到开玩</h1>
+<h1>七月的岛赛博版 CyberIsland：从买东西到开玩</h1>
 <p><b>免装 Arduino、免装库、免编译。</b>把压缩包解压到电脑，双击 <code>一键烧录.bat</code>，约 1.5 分钟把固件写进板子，接上分光棱镜，手机连热点就能喂狐狸和猫头鹰。全程只需要一台 Windows 电脑和一根能传数据的 Type-C 线。</p>
 <p class="note">本版固件采用<b>整帧内存缓冲 + 30MHz 一次整屏推送 + 固定 25 FPS</b>，画面稳定顺滑，不会逐帧闪烁。四周是波光粼粼的海，中央一座小岛，岛右侧长着一棵<b>椰子树，树冠横枝垂下两根绳子，末端横木就是猫头鹰的落脚处</b>（随风轻摆）：<b>可以分别丢草莓、鸡腿或肉排喂狐狸和猫头鹰</b>；狐狸吃完会<b>站起来跳一段海草舞</b>（左右摇摆、前爪交替、甩尾、飘音符），猫头鹰吃完会<b>先连眨两下眼，再绕岛飞一圈</b>。还能<b>分别请它们喝热咖啡</b>（冒热气、惬意慢眨眼），或叫它们<b>进入钓鱼状态 30 秒</b>（狐狸坐到岸边、猫头鹰挂在绳上，持竿垂线、浮标浮动）。天气可手动直选（晴 / 多云 / 小雨 / 雷雨 / 海雾 / 大风），<b>白天、黄昏、黑夜随手机现实时间同步</b>：白天有太阳与海面倒影，夜晚有月亮、星星与萤火虫。</p>
 
 <h2>游戏界面</h2>
 <figure>
-  <img src="images/ui-overview.png" alt="赛博小岛游戏界面：左侧为棱镜屏幕里的像素小岛，右侧为手机网页控制台">
+  <img src="images/ui-overview.png" alt="七月的岛赛博版游戏界面：左侧为棱镜屏幕里的像素小岛，右侧为手机网页控制台">
   <figcaption>左：棱镜里的屏幕画面（240×240，画面示意）。右：手机网页控制台（实际界面截图）。</figcaption>
 </figure>
 <div class="shots">
@@ -40,7 +40,7 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 
 <h2>0. 这个包里有什么</h2>
 <table><tr><th>文件</th><th>用途</th></tr>
-<tr><td><code>赛博小岛-从买到玩.html</code></td><td>本指引，双击阅读，可打印成 PDF</td></tr>
+<tr><td><code>七月的岛赛博版-从买到玩.html</code></td><td>本指引，双击阅读，可打印成 PDF</td></tr>
 <tr><td><code>images/</code></td><td>指引中引用的游戏界面截图与画面示意（界面总览、手机控制台、屏幕画面）</td></tr>
 <tr><td><code>一键烧录.bat</code></td><td>Windows 双击运行，自动调用烧录工具写入固件</td></tr>
 <tr><td><code>esptool.exe</code></td><td>官方烧录程序单文件，免安装、免 Python，脚本会自动调用</td></tr>

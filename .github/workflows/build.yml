@@ -51,9 +51,9 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
-          name: CyberIsland V1
+          name: 七月的岛赛博版 V1
           body: |
-            ESP32-S3 N16R8 + ST7789 240x240 稳定固件。
+            七月的岛赛博版（CyberIsland）ESP32-S3 N16R8 + ST7789 240x240 稳定固件。
             - `cyber-island-firmware.zip`：Windows 免 Python 一键包（含 esptool.exe、合并镜像、四段固件与校验和）
             - `cyberisland-merged-16MB.bin`：工厂合并镜像，esptool 写入 0x0（会清空 NVS）
           files: |

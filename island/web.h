@@ -11,7 +11,7 @@ static const char PAGE[] PROGMEM = R"rawliteral(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>赛博小岛 CyberIsland</title>
+<title>七月的岛赛博版 CyberIsland</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; font-family:-apple-system,"PingFang SC",sans-serif;
@@ -41,7 +41,7 @@ static const char PAGE[] PROGMEM = R"rawliteral(
 </style>
 </head>
 <body>
-  <h1>赛博小岛 · 狐狸与猫头鹰</h1>
+  <h1>七月的岛赛博版 · 狐狸与猫头鹰</h1>
   <div class="sub" id="status">正在同步现实时间…</div>
   <div id="stage">
     <svg viewBox="0 0 300 260">

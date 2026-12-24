@@ -2,7 +2,7 @@
 
 仅适用于 ESP32-S3 N16R8 + ST7789 SPI 240×240，8 针 GPIO 接线见 [README](README.md#硬件与接线)。
 
-![赛博小岛界面](images/ui-overview.png)
+![七月的岛赛博版界面](images/ui-overview.png)
 
 ## 方式 A：浏览器（推荐）
 
