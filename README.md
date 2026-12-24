@@ -4,7 +4,7 @@
 
 **[打开浏览器烧录](https://calvertpom.github.io/cyber-island/) · [下载稳定固件](https://github.com/CalvertPom/cyber-island/releases/latest) · [详细烧录说明](FLASHING.md) · [从买到玩（图文指引）](docs/从买到玩.html)**
 
-![赛博小岛游戏界面：棱镜屏幕画面与手机网页控制台](docs/images/ui-overview.png)
+![七月的岛游戏界面：棱镜屏幕画面与手机网页控制台](docs/images/ui-overview.png)
 
 当前稳定版 **V1**，已在 ESP32-S3 N16R8 + 1.54 英寸 ST7789 240×240 上实机验证，帧缓冲整屏推送、固定 25 FPS，画面稳定不闪烁。
 
