@@ -1,6 +1,7 @@
 build*/
 *.bin
 !docs/firmware/*.bin
+!firmware/cyberisland-merged-16MB.bin
 __pycache__/
 *.pyc
 .DS_Store
