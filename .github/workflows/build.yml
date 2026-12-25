@@ -31,30 +31,50 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/firmware
-          git diff --cached --quiet || git commit -m "chore: update built firmware segments"
+          git add docs/firmware firmware/cyberisland-merged-16MB.bin
+          git diff --cached --quiet || git commit -m "chore: update built firmware segments and merged image"
           git push
 
       - name: Package Windows one-click archive
         run: |
-          mkdir -p release
+          mkdir -p release/firmware release/工具下载 release/界面图 release/源码/离线库
           cp firmware/cyberisland-merged-16MB.bin release/
           cp "firmware/一键烧录.bat" release/
           cp "firmware/先看我.txt" release/
-          cp docs/firmware/*.bin release/
-          cp docs/firmware/SHA256SUMS release/
+          cp docs/firmware/*.bin release/firmware/
+          sha256sum firmware/cyberisland-merged-16MB.bin | sed 's#  firmware/#  #' > release/firmware/SHA256SUMS.txt
+          cat docs/firmware/SHA256SUMS >> release/firmware/SHA256SUMS.txt
+          cp "extras/烧录地址与设置.txt" release/firmware/
+          cp extras/工具下载/* release/工具下载/
+          cp -r docs/images/. release/界面图/
+          sed 's#src="images/#src="界面图/#g' "docs/从买到玩.html" > "release/七月的岛赛博版-从买到玩.html"
+          cp island/*.h island/*.ino island/README.md release/源码/
+          cp extras/离线库/*.zip release/源码/离线库/
           curl -fsSL https://github.com/espressif/esptool/releases/download/v5.3.0/esptool-v5.3.0-windows-amd64.zip -o esptool.zip
           unzip -oq esptool.zip -d esptool_tmp
           find esptool_tmp -name "esptool.exe" -exec cp {} release/esptool.exe \;
-          (cd release && zip -q -r ../cyber-island-firmware.zip .)
+          mkdir -p pkg
+          cp -r release "pkg/七月的岛赛博版-一键包"
+          (cd pkg && zip -q -r ../cyber-island-firmware.zip "七月的岛赛博版-一键包")
+          ls -la cyber-island-firmware.zip
 
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
           name: 七月的岛赛博版 V1
           body: |
-            七月的岛赛博版（CyberIsland）ESP32-S3 N16R8 + ST7789 240x240 稳定固件。
-            - `cyber-island-firmware.zip`：Windows 免 Python 一键包（含 esptool.exe、合并镜像、四段固件与校验和）
+            七月的岛赛博版（CyberIsland）ESP32-S3 N16R8 + ST7789 240x240 稳定固件：椰子树下的小岛，狐狸与猫头鹰，手机网页喂食、请喝咖啡、30 秒钓鱼、昼夜与六种天气。
+
+            **本版一键包更新：**
+
+            - 完整图文指引《七月的岛赛博版-从买到玩.html》：接线图（8 根杜邦线）、杜邦线插法、Type-C「传数据版 vs 普通充电版」避坑图、找 COM 口、棱镜摆放图、故障速查
+            - 新增 **Flash Download Tool 3.9.11 普通烧录**（路线 B）：`firmware/` 提供四段固件（0x0 / 0x8000 / 0xe000 / 0x10000：bootloader / partitions / boot_app0 / island）与 `烧录地址与设置.txt`；也支持只烧 `cyberisland-merged-16MB.bin` → 0x0
+            - 包内 `工具下载/` 给出乐鑫官方直链、国内镜像 `dl.espressif.cn`、VC++ 运行库、WCH 串口驱动与 GitHub Release 快捷方式
+            - 保留 **路线 A 一键烧录**：`一键烧录.bat`（GBK 编码、`%~dp0` 定位，解压到任意含中文/空格路径都能用）+ 包内 `esptool.exe`
+            - `firmware/cyberisland-merged-16MB.bin` 改为由最新四段固件拼合，与 `firmware/*.bin`、`SHA256SUMS.txt` 逐字节一致
+            - `源码/` 附带 Arduino 源码与离线库（GFX / ST7789 / BusIO）
+
+            - `cyber-island-firmware.zip`：Windows 免 Python 一键包（顶层文件夹 `七月的岛赛博版-一键包/`）
             - `cyberisland-merged-16MB.bin`：工厂合并镜像，esptool 写入 0x0（会清空 NVS）
           files: |
             cyber-island-firmware.zip

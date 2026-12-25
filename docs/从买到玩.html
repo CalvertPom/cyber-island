@@ -21,11 +21,24 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 .shots{display:flex;gap:16px;align-items:flex-start;margin:16px 0}
 .shots figure{flex:1;margin:0}
 @media(max-width:720px){.shots{flex-direction:column}}
+.danger{background:#fff1f1;border-left:4px solid #d64545;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0}
+.good{background:#f0fbf5;border-left:4px solid #1f9d68;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12.5px;font-weight:700;margin-right:6px;vertical-align:1px}
+.tag.a{background:#e3f4ec;color:#146c43}.tag.b{background:#e8f0fb;color:#1d4f91}
+h4{font-size:15.5px;margin:18px 0 6px}
+figure img[src$=".svg"]{background:#f7fafc}
 @media print{body{margin:0;max-width:none}h2{break-after:avoid}table,.note,.warn{break-inside:avoid}a{color:inherit}}
 </style><main>
 
 <h1>七月的岛赛博版 CyberIsland：从买东西到开玩</h1>
 <p><b>免装 Arduino、免装库、免编译。</b>把压缩包解压到电脑，双击 <code>一键烧录.bat</code>，约 1.5 分钟把固件写进板子，接上分光棱镜，手机连热点就能喂狐狸和猫头鹰。全程只需要一台 Windows 电脑和一根能传数据的 Type-C 线。</p>
+<div class="note"><b>两条烧录路线，任选一条，效果完全一样：</b><br>
+<span class="tag a">路线 A</span> <b>双击 一键烧录.bat</b>：最省事，包内自带 esptool.exe 和合并镜像，不用装任何东西，约 1.5 分钟。<br>
+<span class="tag b">路线 B</span> <b>用乐鑫官方 Flash Download Tool 3.9.11 普通烧录</b>：想用官方图形工具、或更新固件但保留存档时用，见 <a href="#flash">3.3 节</a>。工具要自己下载一次（官方 + 国内镜像地址都给了）。<br>
+<b>两条路线用的是同一份固件</b>（同一个 <code>cyberisland-merged-16MB.bin</code> 或同一组四段 bin），不用两个都烧。</div>
+
+<div class="danger"><b>先记住最大的坑：Type-C 线分「传数据版」和「普通充电版」。</b>充电线插上后板子灯会亮，但电脑永远认不到 COM 口，怎么装驱动、怎么按 BOOT 都没用 —— <b>灯亮 ≠ 能烧录</b>。买线/找线时先看 <a href="#typec">3.1.1 的图示</a>，至少准备一根明确标注「支持数据传输 / USB 2.0」的线。</div>
+
 <p class="note">本版固件采用<b>整帧内存缓冲 + 30MHz 一次整屏推送 + 固定 25 FPS</b>，画面稳定顺滑，不会逐帧闪烁。四周是波光粼粼的海，中央一座小岛，岛右侧长着一棵<b>椰子树，树冠横枝垂下两根绳子，末端横木就是猫头鹰的落脚处</b>（随风轻摆）：<b>可以分别丢草莓、鸡腿或肉排喂狐狸和猫头鹰</b>；狐狸吃完会<b>站起来跳一段海草舞</b>（左右摇摆、前爪交替、甩尾、飘音符），猫头鹰吃完会<b>先连眨两下眼，再绕岛飞一圈</b>。还能<b>分别请它们喝热咖啡</b>（冒热气、惬意慢眨眼），或叫它们<b>进入钓鱼状态 30 秒</b>（狐狸坐到岸边、猫头鹰挂在绳上，持竿垂线、浮标浮动）。天气可手动直选（晴 / 多云 / 小雨 / 雷雨 / 海雾 / 大风），<b>白天、黄昏、黑夜随手机现实时间同步</b>：白天有太阳与海面倒影，夜晚有月亮、星星与萤火虫。</p>
 
 <h2>游戏界面</h2>
@@ -39,13 +52,15 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 </div>
 
 <h2>0. 这个包里有什么</h2>
-<table><tr><th>文件</th><th>用途</th></tr>
-<tr><td><code>七月的岛赛博版-从买到玩.html</code></td><td>本指引，双击阅读，可打印成 PDF</td></tr>
-<tr><td><code>images/</code></td><td>指引中引用的游戏界面截图与画面示意（界面总览、手机控制台、屏幕画面）</td></tr>
-<tr><td><code>一键烧录.bat</code></td><td>Windows 双击运行，自动调用烧录工具写入固件</td></tr>
-<tr><td><code>esptool.exe</code></td><td>官方烧录程序单文件，免安装、免 Python，脚本会自动调用</td></tr>
-<tr><td><code>cyberisland-merged-16MB.bin</code></td><td>已编译好的完整固件镜像（含启动程序、分区表、小岛程序），烧录地址 <code>0x0</code></td></tr>
-<tr><td><code>源码/</code></td><td>可选。以后想自己改热点名、时区或画面时才需要，含全部源码</td></tr>
+<table><tr><th>路径</th><th>用途</th></tr>
+<tr><td><code>七月的岛赛博版-从买到玩.html</code></td><td>本指引，含接线图、Type-C 避坑图、Flash Download Tool 界面图解，双击阅读，可打印成 PDF</td></tr>
+<tr><td><code>一键烧录.bat</code></td><td><span class="tag a">路线 A</span> Windows 双击运行，自动调用包内 esptool 写入固件（GBK 编码，中文不乱码；任意解压路径都能运行）</td></tr>
+<tr><td><code>esptool.exe</code></td><td>路线 A 用的官方开源烧录程序（单文件免 Python）</td></tr>
+<tr><td><code>cyberisland-merged-16MB.bin</code></td><td>整片合并镜像（16,777,216 字节，含引导 + 分区表 + 程序）。路线 A 自动用它；<span class="tag b">路线 B</span> 也可只烧这一行，地址 <code>0x0</code></td></tr>
+<tr><td><code>firmware/</code></td><td><span class="tag b">路线 B</span> 四段普通烧录固件：<code>bootloader.bin</code>、<code>partitions.bin</code>、<code>boot_app0.bin</code>、<code>island.bin</code>，外加 <code>烧录地址与设置.txt</code>、<code>SHA256SUMS.txt</code></td></tr>
+<tr><td><code>工具下载/</code></td><td>Flash Download Tool 官方与国内镜像、VC++ 运行库、WCH 串口驱动、GitHub Release 的快捷方式与文字说明</td></tr>
+<tr><td><code>界面图/</code></td><td>本指引引用的截图与接线/操作示意图（<code>wiring.svg</code>、<code>dupont-howto.svg</code>、<code>typec-cable.svg</code>、<code>flash-tool.svg</code>、<code>prism.svg</code> 等）</td></tr>
+<tr><td><code>源码/</code></td><td>可选。以后想自己改热点名、时区、画面或动画时长才用，含全部源码、离线库与 README。正常烧录和玩完全不需要打开</td></tr>
 </table>
 <p class="warn"><b>解压要求：</b>右键压缩包选「全部解压到…」，解压到<strong>任意文件夹</strong>都行（桌面 / C 盘 / D 盘 / 含中文或空格的路径都可以），只要保持 <code>一键烧录.bat</code>、<code>esptool.exe</code>、<code>cyberisland-merged-16MB.bin</code> 三个文件在同一层，然后双击解压出来的 <code>一键烧录.bat</code> 即可。不要直接在压缩包里双击，也不要把 bat 单独拖出来运行。</p>
 
@@ -62,8 +77,12 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 
 <p><b>到货先验三处：</b>① 板子金属罩丝印是否为 <code>N16R8</code>；② 屏幕 8 根公针是否已焊、不歪斜；③ 杜邦线母头是否插得紧。屏幕与板子都是公排针，靠母对母线直插，<b>全程不需要电烙铁</b>。</p>
 
-<h2>2. 断电接线（8 根线，按丝印插）</h2>
+<h2 id="wire">2. 断电接线（8 根线，按丝印插）</h2>
 <p><b>接线前先拔掉 USB 线。</b>按屏幕排针旁的丝印找孔，不要按杜邦线颜色猜；一个板子孔只插一根线。</p>
+<figure>
+<img src="images/wiring.svg" alt="七月的岛赛博版接线图：屏幕 GND 接开发板 GND、VCC 接 3V3、BLK 接 3V3、SCL/SCK 接 GPIO12、SDA/MOSI 接 GPIO11、RES/RST 接 GPIO8、DC 接 GPIO9、CS 接 GPIO10">
+<figcaption>图 1：8 根母对母杜邦线接法。线色只是示意，实物以两端丝印为准；屏幕针脚顺序不同批次可能不同，认丝印不认位置。</figcaption>
+</figure>
 <table><tr><th>屏幕针脚</th><th>接到 ESP32-S3</th><th>说明</th></tr>
 <tr><td>GND</td><td>GND</td><td>接地，必须接实</td></tr>
 <tr><td>VCC</td><td>3V3</td><td><b>绝对不能接 5V</b></td></tr>
@@ -76,9 +95,31 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 </table>
 <p class="note">插不紧时，捏住杜邦线<b>金属母头外的黑色胶壳</b>垂直按到底，不要只捏塑料线皮硬推；若仍松脱，换质量更好的镀金母对母线，或用尖嘴钳轻夹胶壳两侧。上电前再复核一遍 VCC 是否在 3V3。</p>
 
-<h2>3. 安装固件（一键烧录，约 1.5 分钟）</h2>
+<h3>2.1 杜邦线怎么插（图示）</h3>
+<figure>
+<img src="images/dupont-howto.svg" alt="杜邦线插法三步示意图：对准公针孔位、捏住黑色胶壳垂直按到底、轻拉线身检查；以及捏线皮硬推、斜着捅、只插一半等错误示范">
+<figcaption>图 2：正确插法是捏住母头黑色胶壳、垂直按到底；不要捏线皮硬推，也不要斜着捅。</figcaption>
+</figure>
+<ul>
+<li><b>捏胶壳，不是捏线：</b>手指捏住母头黑色塑料壳两侧，对准公针垂直往下按到底，会有「咔」一下的到位感，胶壳离排针座只剩约 1mm 缝。</li>
+<li><b>插完轻拉检查：</b>轻拉线身不脱出；公针不歪、胶壳不歪。松了就换一根，或用尖嘴钳<b>轻轻</b>夹一下母头胶壳两侧增加夹紧力。</li>
+<li><b>先断电再插拔：</b>不要带电插拔排针，容易瞬间接错/短路。</li>
+<li><b>插好后先别通电：</b>照接线图逐根复核，尤其确认 VCC/BLK 在 3V3 而不是 5V、GND 接实。</li>
+</ul>
+<div class="warn"><b>屏幕排针的物理顺序不固定：</b>不同批次模块可能是 GND 在前也可能是 VCC 在前，必须看排针旁的丝印文字，不要照抄别人的「第 1 根到第 8 根」。同理，开发板两侧排针的 3V3、GND 位置也以你手上板子的丝印为准。</div>
+
+<h2 id="com">3. 安装固件（路线 A 一键烧录，约 1.5 分钟）</h2>
 <h3>3.1 找端口：先确认电脑认到板子</h3>
 <p class="warn"><b>这一步是烧录的前提，不能跳过。</b>必须拿到真实的 <code>COMx</code> 端口号才能烧录；<b>若插拔前后设备列表毫无变化，九成是用了「普通充电版」Type-C 线，先换「传数据版」线</b>。</p>
+
+<h3 id="typec">3.1.1 重点坑：Type-C「传数据版」vs「普通充电版」</h3>
+<figure>
+<img src="images/typec-cable.svg" alt="Type-C 数据线与普通充电线的区别示意图：数据线有红黑绿白四根线芯，能识别 COM 口；充电线只有红黑两根线芯，灯亮但电脑认不到端口">
+<figcaption>图 3：两根线外观几乎一样，区别在内部有没有数据线芯。普通充电线只能供电，不能烧录。</figcaption>
+</figure>
+<div class="danger"><b>为什么它最容易坑：</b>普通充电线只接了红（VBUS）和黑（GND）两根线，所以板子能正常亮灯、屏幕甚至可能闪一下，但电脑端不会出现任何串口设备。设备管理器里「端口 (COM 和 LPT)」插拔前后毫无变化时，<b>九成是线的问题</b>，别先怀疑板子或驱动。</div>
+<p><b>30 秒判断法：</b>① 插手机试，应弹出「传输文件 / 允许访问设备 / MTP」，只显示充电或没反应 → 多半是充电线；② 看包装/线身，写有 <code>USB 2.0</code>、<code>Data</code>、<code>480Mbps</code> 的才稳，只标 <code>60W</code> / <code>快充</code> 而不提数据的往往是充电线；③ 最准是插拔对比设备管理器（见本节下方），新增「USB 串行设备 (COMx)」才对，列表没变化 → 先换线。</p>
+<p><b>插哪个口：</b>板子有两个 Type-C 时，插标 <b>COM</b> 的那个（UART 转串口，供烧录用）。标 <b>USB</b> 的是 ESP32-S3 原生 USB 口，本包烧录流程不用它。</p>
 
 <p><b>方法一：设备管理器（最直观）</b></p>
 <table><tr><th>步骤</th><th>操作</th><th>完成标志</th></tr>
@@ -99,7 +140,7 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 状态:       已启动</pre>
 <p class="note"><b>对比结果解读：</b>① <b>完全没有新增设备</b> → 优先换「传数据版」Type-C 线，再换电脑机箱后置 USB 口；② 新增了设备但不是 <code>Ports / USB 串行设备</code>（例如显示原生 USB 设备）→ 说明插在了标 <code>USB</code> 的接口，改插标 <code>COM</code> 的接口；③ 找到 COMx 后，烧录时关闭其他串口监视器或烧录工具，避免端口被占用。</p>
 
-<h3>3.2 Windows 一键烧录</h3>
+<h3>3.2 <span class="tag a">路线 A</span> Windows 一键烧录</h3>
 <table><tr><th>步骤</th><th>操作</th><th>完成标志 / 出错处理</th></tr>
 <tr><td>1</td><td>解压本包，打开解压后的文件夹，确认 <code>一键烧录.bat</code>、<code>esptool.exe</code>、<code>cyberisland-merged-16MB.bin</code> 在同一层</td><td>三个文件都在</td></tr>
 <tr><td>2</td><td>双击 <code>一键烧录.bat</code>，按提示输入 COM 口号（例如 <code>COM3</code>），直接回车则默认 COM3</td><td>窗口开始显示进度百分比</td></tr>
@@ -108,7 +149,89 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 </table>
 <p><b>没有 Windows 电脑怎么办？</b>可用 Chrome / Edge 打开官方网页烧录器 <code>https://esptool.github.io/esptool-js/</code>，连接板子后选择本包的 <code>cyberisland-merged-16MB.bin</code>，烧录地址填 <code>0x0</code>、波特率 <code>115200</code>，点 Program。若网页打不开，借一台 Windows 电脑双击 bat 最省事。</p>
 
-<h2>4. 开始玩（手机网页互动）</h2>
+<h3 id="flash">3.3 <span class="tag b">路线 B</span> 用 Flash Download Tool 3.9.11 普通烧录</h3>
+<p>这是乐鑫（Espressif）官方的 Windows 图形烧录工具。它不一定要打勾式安装：下载的是 ZIP 压缩包，解压出来双击 exe 就能用，属于免安装绿色工具。</p>
+
+<h4>怎么下载 / 安装 Flash Download Tool 3.9.11</h4>
+<p><b>官方原包（zip 约 24.7 MB，解压后就是 <code>flash_download_tool_3.9.11.exe</code>）：</b></p>
+<table>
+<tr><th>来源</th><th>地址</th><th>说明</th></tr>
+<tr><td><b>乐鑫官方直链（海外）</b></td><td><a href="https://dl.espressif.com/public/flash_download_tool.zip">https://dl.espressif.com/public/flash_download_tool.zip</a></td><td>官方 CDN，ZIP 大小 25,943,693 字节，解压即 3.9.11</td></tr>
+<tr><td><b>乐鑫国内镜像</b></td><td><a href="https://dl.espressif.cn/public/flash_download_tool.zip">https://dl.espressif.cn/public/flash_download_tool.zip</a></td><td>与上面同一个文件（实测同大小），国内下载通常更快</td></tr>
+<tr><td>官方下载页（浏览器打开）</td><td><a href="https://www.espressif.com.cn/zh-hans/support/download/other-tools">https://www.espressif.com.cn/zh-hans/support/download/other-tools</a></td><td>若上述直链更新，在此页搜「Flash Download Tool」下载最新版；界面可能随版本微调</td></tr>
+</table>
+<p><b>安装步骤（30 秒）：</b></p>
+<ol>
+<li>下载得到 <code>flash_download_tool.zip</code>，右键「全部解压到…」，建议解压到纯英文路径，例如 <code>D://flash_download_tool</code>（避免个别老版本对中文路径兼容不好）。</li>
+<li>打开解压后的 <code>flash_download_tool</code> 文件夹，双击 <code>flash_download_tool_3.9.11.exe</code>。</li>
+<li>若 Windows 弹出「Windows 已保护你的电脑 / SmartScreen」，点「更多信息 → 仍要运行」。这是新下载未签名 exe 的常见提示。</li>
+<li>如果双击后提示缺少 <code>VCRUNTIME140.dll</code>、<code>MSVCP140.dll</code> 或 <code>api-ms-win-crt-*.dll</code>，先装微软 VC++ 2015–2022 运行库（见下表）。</li>
+</ol>
+<h4>使用 Flash Download Tool 还需要准备什么？</h4>
+<table>
+<tr><th>需要的东西</th><th>什么时候需要</th><th>下载地址（官方 / 镜像）</th></tr>
+<tr><td><b>VC++ 2015–2022 运行库（x86）</b></td><td>双击工具报缺少 VCRUNTIME140.dll / MSVCP140.dll 时。<b>本工具是 32 位 exe，所以 x86 版必装</b>；64 位系统可顺带装 x64</td><td>x86：<a href="https://aka.ms/vs/17/release/vc_redist.x86.exe">https://aka.ms/vs/17/release/vc_redist.x86.exe</a>（约 14 MB）<br>x64：<a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">https://aka.ms/vs/17/release/vc_redist.x64.exe</a>（约 25 MB）<br>这两个是微软官方直链，国内可直接下载</td></tr>
+<tr><td><b>WCH 串口驱动（CH343 / CH340）</b></td><td>设备管理器里板子带黄色感叹号、或设备 ID 是 <code>VID_1A86&amp;PID_55D3</code>（CH343）却认不出。Win10/11 多数会自动装好「USB 串行设备」，装不上再手动装</td><td>CH343（本板常见 55D3）：<a href="https://www.wch.cn/downloads/CH343SER_EXE.html">https://www.wch.cn/downloads/CH343SER_EXE.html</a><br>CH340（老批次板）：<a href="https://www.wch.cn/downloads/CH341SER_EXE.html">https://www.wch.cn/downloads/CH341SER_EXE.html</a></td></tr>
+<tr><td><b>可传数据的 Type-C 线</b></td><td>始终需要</td><td>见 1.2；没有 COM 口时优先换线</td></tr>
+<tr><td><b>本包里的固件文件</b></td><td>烧录时选文件用</td><td>已内置：<code>cyberisland-merged-16MB.bin</code> 与 <code>firmware\*.bin</code>；备用 GitHub Release：<a href="https://github.com/CalvertPom/cyber-island/releases/latest">https://github.com/CalvertPom/cyber-island/releases/latest</a></td></tr>
+</table>
+<p class="note"><b>“镜像地址”汇总：</b>工具本体用 <code>dl.espressif.cn</code>（国内）或 <code>dl.espressif.com</code>（官方）；运行库用微软 <code>aka.ms</code> 直链；串口驱动用 WCH 官网；固件本包已带，GitHub 只作备用。本包没有捆绑 <code>flash_download_tool</code> 的 Windows 可执行文件，需按上表从官方/镜像下载一次。</p>
+
+<h4>烧录前准备</h4>
+<ol>
+<li>把本包的 <code>firmware</code> 文件夹放在一个你找得到的位置（不要改名、不要只拖出其中某个 bin）。</li>
+<li>板子用数据线接电脑标 <code>COM</code> 的口；按 3.1 节确认 <code>COMx</code>。</li>
+<li>关闭其他可能占用串口的软件（串口助手、另一个烧录窗口等）。</li>
+</ol>
+
+<h4>界面怎么填（照着标号点）</h4>
+<figure>
+<img src="images/flash-tool.svg" alt="Flash Download Tool 3.9.11 界面示意：ChipType 选 ESP32-S3，WorkMode 选 Develop，LoadMode 选 UART；四行文件 bootloader.bin 0x0、partitions.bin 0x8000、boot_app0.bin 0xe000、island.bin 0x10000；SPI Mode DIO、SPI Speed 80MHz、Flash Size 16MB、勾选 DoNotChgBin；选 COM 口与波特率后点 START">
+<figcaption>图 4：Flash Download Tool 3.9.11 界面示意（不同小版本位置可能略有差异，认准文字标签）。</figcaption>
+</figure>
+<p>打开工具后：</p>
+<ol>
+<li><b>ChipType</b> 选 <code>ESP32-S3</code>；<b>WorkMode</b> 选 <code>Develop</code>；<b>LoadMode</b> 选 <code>UART</code>。</li>
+<li>切到 <code>SPIDownload</code> 页面，在下方文件表逐行点 <code>…</code> 选择文件，地址按下面两种方式之一填写。<b>每行前面的小方框必须打勾。</b></li>
+<li>SPI 参数：<code>SPI Mode = DIO</code>、<code>SPI Speed = 80MHz</code>、<code>Flash Size = 16MB</code>（若下拉写成 Mbit，就选等效 128Mbit），并勾上 <code>DoNotChgBin</code>。如果工具没有 80MHz 档位，退到 40MHz 也可以。</li>
+<li>底部选 <code>COMx</code>（3.1 节看到的号）和波特率：先选 <code>460800</code>，如果线材差/不稳定就改 <code>115200</code>。</li>
+<li>点 <code>START</code>，等进度条走完提示 <code>Finish</code>；成功后短按一次 RST（或拔 USB 等 5 秒重插）。</li>
+</ol>
+
+<p><b>方式 B1：只烧一行合并镜像（最省事，适合新板）</b></p>
+<table>
+<tr><th>勾选</th><th>地址</th><th>文件</th><th>结果</th></tr>
+<tr><td>☑</td><td><code>0x0</code></td><td><code>cyberisland-merged-16MB.bin</code></td><td>整片写入，包含引导/分区/程序；<b>会清空原有设置和存档</b>，恢复默认状态</td></tr>
+</table>
+<p>只保留这一行，其他三行删掉或取消勾选。烧录体积约 16MB，在 460800 波特率下通常几十秒到两分钟。</p>
+
+<p><b>方式 B2：四段分别烧录（推荐用于更新，保留存档）</b></p>
+<table>
+<tr><th>勾选</th><th>地址</th><th>文件（都在 <code>firmware\</code> 下）</th><th>说明</th></tr>
+<tr><td>☑</td><td><code>0x0</code></td><td><code>bootloader.bin</code></td><td>二级引导，约 20KB</td></tr>
+<tr><td>☑</td><td><code>0x8000</code></td><td><code>partitions.bin</code></td><td>分区表，约 3KB</td></tr>
+<tr><td>☑</td><td><code>0xe000</code></td><td><code>boot_app0.bin</code></td><td>启动选择，8KB</td></tr>
+<tr><td>☑</td><td><code>0x10000</code></td><td><code>island.bin</code></td><td>小岛程序，约 1.0MB</td></tr>
+</table>
+<div class="warn"><b>地址不要填错：</b>尤其不要把 <code>island.bin</code> 写到 <code>0x0</code>（会覆盖引导导致无法启动）。四行都必须勾选，文件与地址一一对应。四段烧录不碰 NVS 分区（<code>0x9000</code>），天气选择与饱食度存档会保留。</div>
+
+<h4>手动进下载模式（工具一直等待时）</h4>
+<p>如果点了 START 后工具一直停在 <code>Waiting for packet header</code> / 等待同步，按下面顺序操作：</p>
+<ol>
+<li>按住板子 <code>BOOT</code> 键不放；</li>
+<li>短按一下 <code>RST</code> 键并松开；</li>
+<li>继续按住 <code>BOOT</code> 约 1 秒后松开；</li>
+<li>工具会自动同步并开始写入（若没开始，再点一次 START）。</li>
+</ol>
+<p>烧录完成后<b>只短按 RST 或重新上电</b>，不要继续按着 BOOT，否则会再次进入下载模式、屏幕不启动。</p>
+
+<h4>烧录成功标志</h4>
+<ul>
+<li>工具底部进度条走完，状态/日志出现 <code>Finish</code>（或 <code>Successfully</code>）；</li>
+<li>板子复位后等 3–8 秒，屏幕亮起小岛与狐狸、猫头鹰，手机能搜到 <code>CyberIsland</code> 热点。</li>
+</ul>
+
+<h2 id="play">4. 开始玩（装棱镜 + 手机网页互动）</h2>
 <table><tr><th>步骤</th><th>操作</th><th>说明</th></tr>
 <tr><td>1</td><td>手机 WiFi 连接热点 <b>CyberIsland</b>（开放网络，无密码）</td><td>这是板子自建的本地热点，提示「无互联网 / 仅局域网」属正常，请选择<b>保持连接</b></td></tr>
 <tr><td>2</td><td>手机浏览器打开 <b>http://192.168.4.1/</b></td><td>首次打开会自动把手机现实时间同步给板子，并每 30 秒校准一次，白天黑夜跟着现实走（按中国标准时间 UTC+8）</td></tr>
@@ -137,6 +260,7 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 <table><tr><th>现象</th><th>原因与处理</th></tr>
 <tr><td>双击 bat 闪退 / 提示找不到端口</td><td>确认 COM 口号正确、已插标 <code>COM</code> 的接口、<b>Type-C 线是「传数据版」而非「普通充电版」</b>；关闭其他占用串口的软件</td></tr>
 <tr><td><b>插拔前后设备列表毫无变化</b></td><td><b>优先换「传数据版」Type-C 线</b>（灯亮只说明供电正常，不代表能传数据）；再换机箱后置 USB 口与板子另一个 Type-C 口；按 3.1 节方法二用 <code>pnputil</code> 复核</td></tr>
+<tr><td>Flash Tool 一直 <code>Waiting for packet header</code></td><td>按住 BOOT → 短按 RST → 继续按住约 1 秒松开，再点 START；仍不行换 USB 口或重开工具（见 3.3 节）</td></tr>
 <tr><td>卡在 <code>Connecting.....</code> 不动</td><td>按住板子 <code>BOOT</code> 键不放再运行脚本，看到进度开始走动后松手；换后置 USB 口</td></tr>
 <tr><td>屏幕全黑</td><td>核对 8 根线，尤其 VCC/BLK 在 3V3、GND 接实；确认脚本最后出现 <code>Hash of data verified</code></td></tr>
 <tr><td>花屏或画面倒置</td><td>检查 SCL=12 / SDA=11 / RST=8 / DC=9 / CS=10；若装棱镜后上下颠倒，把棱镜转 90° 或调整支架朝向</td></tr>
@@ -145,7 +269,11 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
 <tr><td>连上热点打不开网页</td><td>等 3–5 秒刷新 <code>http://192.168.4.1/</code>；关闭 VPN / 私人 DNS；选择「保持连接」不要断开无互联网热点</td></tr>
 </table>
 
-<p class="note"><b>装好棱镜：</b>把 30×30 mm 分光棱镜以 45° 斜放在屏幕上方，屏幕朝下或朝上按实际支架调整，让屏幕画面经棱镜反射到眼睛里，即可看到一座被海水环绕、浮在半空的小岛。棱镜角度微调会明显改变虚像位置与清晰度；四周贴黑胶布遮住屏幕发光边缘可增强悬浮感。</p>
+<p class="note"><figure>
+<img src="images/prism.svg" alt="佩珀尔幻象摆放示意：1.54 寸屏幕水平放置，30×30mm 分光棱镜 45° 斜立在屏幕上方，眼睛从棱镜正前方看进去，看到悬浮在空中的小岛虚像">
+<figcaption>图 5：屏幕水平放、棱镜 45° 斜立在屏幕上方，从棱镜里看到悬浮的小岛；四周贴黑胶布遮光效果更好。</figcaption>
+</figure>
+<b>装好棱镜：</b>把 30×30 mm 分光棱镜以 45° 斜放在屏幕上方，屏幕朝下或朝上按实际支架调整，让屏幕画面经棱镜反射到眼睛里，即可看到一座被海水环绕、浮在半空的小岛。棱镜角度微调会明显改变虚像位置与清晰度；四周贴黑胶布遮住屏幕发光边缘可增强悬浮感。</p>
 
-<p style="margin-top:32px;color:#777;font-size:13px">附：本包 <code>源码/</code> 内含完整程序，仅供日后自行修改（如改热点名、时区、动画时长）；正常制作与游玩完全不需要打开它们。</p>
+<p style="margin-top:32px;color:#777;font-size:13px">附：本包 <code>源码/</code> 内含完整程序与 <code>离线库/</code>（Adafruit GFX / ST7789 / BusIO 的 zip 库）、<code>工具下载/</code> 内含工具和驱动快捷方式、<code>firmware/</code> 内含四段固件，仅供日后自行修改（如改热点名、时区、动画时长）；正常制作与游玩完全不需要打开它们。</p>
 </main></html>
